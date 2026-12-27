@@ -325,7 +325,7 @@ function OutputSelectMenu({
 
   return (
     <Trigger
-      className={cn('min-w-[100px]', className)}
+      className={cn('min-w-25', className)}
       groups={comboboxGroups}
       options={[]}
       multiSelect
