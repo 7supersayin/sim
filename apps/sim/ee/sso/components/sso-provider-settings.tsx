@@ -9,7 +9,7 @@ import {
   ChipDropdown,
   ChipInput,
   ChipTextarea,
-  FieldError,
+  EmptyLine,
   Switch,
   toast,
 } from '@sim/emcn'
@@ -296,6 +296,8 @@ interface SsoProviderSettingsProps {
   active: boolean
   /** The page's view tabs, on the page itself and not on a provider's detail. */
   tabs?: ReactNode
+  /** Opens the Domains tab, offered on the create form where the domain must already be verified. */
+  onOpenDomains?: () => void
   /** Called with the provider id once a create or update is saved. */
   onSaved?: (providerId: string) => void
   /** Returns to the provider list; offered on the detail view and on a fresh create form. */
@@ -314,6 +316,7 @@ export function SsoProviderSettings({
   existingProvider,
   active,
   tabs,
+  onOpenDomains,
   onSaved,
   onBack,
   onDelete,
@@ -568,9 +571,9 @@ export function SsoProviderSettings({
           ) : (
             <SettingsPanel tabs={tabs} actions={ownerActions} />
           ))}
-        <FieldError>
-          Couldn't read this provider's saved configuration. Delete it and add it again.
-        </FieldError>
+        <EmptyLine>
+          Couldn't read this provider's saved configuration; delete it and add it again
+        </EmptyLine>
       </div>
     )
   }
@@ -579,10 +582,10 @@ export function SsoProviderSettings({
 
   const formActions: SettingsAction[] = [
     ...ownerActions,
+    // Save stays enabled on invalid input: submitting is what reveals the field errors.
     ...saveDiscardActions({
       dirty: hasChanges,
       saving: configureSSOMutation.isPending,
-      /** Never disabled on validation errors: showErrors is only set by handleSubmit, so disabling Save left a greyed button and no message. */
       creating: !isEditing,
       onSave: () => void handleSubmit(),
       onDiscard: handleDiscard,
@@ -605,7 +608,14 @@ export function SsoProviderSettings({
         ))}
 
       <fieldset disabled={configureSSOMutation.isPending} className='contents'>
-        <SettingsSection label='Identity provider'>
+        <SettingsSection
+          label='Identity provider'
+          actions={
+            !isEditing && onOpenDomains ? (
+              <Chip onClick={onOpenDomains}>Manage domains</Chip>
+            ) : undefined
+          }
+        >
           <SettingsRow label='Provider type'>
             <div className='w-45'>
               <ChipDropdown
