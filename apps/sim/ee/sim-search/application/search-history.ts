@@ -38,7 +38,8 @@ interface SearchHistoryInput {
   organizationId: string
 }
 interface RecordSearchHistoryInput extends SearchHistoryInput {
-  event: Exclude<SearchHistoryEvent, { kind: 'remove-sources' }>
+  /** `query` comes only from tabs older than the current release and records nothing. */
+  event: Exclude<SearchHistoryEvent, { kind: 'remove-sources' }> | { kind: 'query' }
 }
 interface RemoveSearchHistorySourcesInput extends SearchHistoryInput {
   urls: readonly string[]
@@ -59,6 +60,7 @@ export const recordSearchHistory = defineAuthorizedOrganizationUseCase({
   operation: searchHistoryOperations.record,
   authorizeResource: ({ context }) => requireOrganizationSearchAvailable(context.organizationId),
   async execute({ input, context }: OrganizationUseCaseContext<RecordSearchHistoryInput>) {
+    if (input.event.kind === 'query') return { success: true as const }
     if (!isKnowledgeSourceUrl(input.event.source.url))
       throw new OrchestrationError('validation', 'Source URL must be HTTP(S) without credentials')
     await updateSearchHistory(context, input.event)
