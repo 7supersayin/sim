@@ -2612,19 +2612,13 @@ function everyKindTabs(editorWorkflowId: string | undefined, workspace?: string)
   ]
 }
 
-/** Tabs whose records are gone: each kind's "not found" in the panel. */
+/**
+ * Tabs whose records are gone: a file's and a folder's "not found" in the panel. A deleted
+ * workflow or log drops its tab from the chat instead, so neither has a page to show.
+ */
 function missingTabs(): PanelTab[] {
   const gone = (text: string) => (panel: Locator) => visibleIn(panel.getByText(text))
   return [
-    {
-      kind: 'workflow',
-      resource: {
-        type: 'workflow',
-        id: generateIdFor('missing-workflow'),
-        title: 'Retired intake',
-      },
-      loaded: gone('Workflow not found'),
-    },
     {
       kind: 'file',
       resource: { type: 'file', id: generateIdFor('missing-file'), title: 'old-contract.pdf' },
@@ -2634,16 +2628,6 @@ function missingTabs(): PanelTab[] {
       kind: 'folder',
       resource: { type: 'folder', id: generateIdFor('missing-folder'), title: 'Old automations' },
       loaded: gone('Folder not found'),
-    },
-    {
-      kind: 'log',
-      resource: {
-        type: 'log',
-        id: generateIdFor('missing-log'),
-        executionId: generateIdFor('missing-log'),
-        title: 'Deleted run',
-      },
-      loaded: gone('Log not found'),
     },
   ]
 }
@@ -3406,7 +3390,10 @@ function buildSteps(editorWorkflowId: string | undefined) {
           .getByRole('button', { name: `Actions for ${pendingInviteEmail}`, exact: true })
           .click()
         await page.getByRole('menuitem', { name: 'Revoke invite', exact: true }).click()
-        const dialog = page.getByRole('dialog', { name: /^Revoke invite for / })
+        const dialog = page.getByRole('dialog', {
+          name: `Revoke ${pendingInviteEmail}`,
+          exact: true,
+        })
         await expect(dialog).toBeVisible()
         await expect(dialog).toContainText(pendingInviteEmail)
       },
@@ -5132,8 +5119,9 @@ function buildStressQueues(
       ready: shows('Jordan Lee'),
       act: async (page) => {
         await page.getByRole('button', { name: 'Invite', exact: true }).click()
-        await expect(page.getByRole('dialog', { name: /^Invite teammates/ })).toBeVisible()
-        await page.getByLabel('Emails', { exact: true }).fill(`new.teammate@${fixtureDomain}`)
+        const dialog = page.getByRole('dialog', { name: /^Invite teammates/ })
+        await expect(dialog).toBeVisible()
+        await dialog.getByRole('textbox').first().fill(`new.teammate@${fixtureDomain}`)
         // A typed address counts before Enter or blur turns it into a tag.
         await expect(page.getByRole('button', { name: 'Send invites' })).toBeEnabled()
       },

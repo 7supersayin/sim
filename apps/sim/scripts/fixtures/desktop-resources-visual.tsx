@@ -64,7 +64,7 @@ function Chat() {
   const editor = usePromptEditor({ workspaceId: '' })
   return (
     <section className='flex min-w-0 flex-1 flex-col gap-3 p-4' aria-label='Chat'>
-      <div className='flex flex-1 flex-col justify-end gap-3 text-sm text-[var(--text-secondary)]'>
+      <div className='flex flex-1 flex-col justify-end gap-3 text-sm text-[var(--text-muted)]'>
         <p className='self-end rounded-2xl bg-[var(--surface-5)] px-3 py-2 text-[var(--text-primary)]'>
           Build the project and open the docs site.
         </p>
@@ -113,7 +113,7 @@ function ResourcePanelFixture() {
     selectResource,
     onResourceEvent: selectResource,
   }
-  useBrowserTabResources({ ...tabOptions, showResource: selectResource })
+  useBrowserTabResources({ ...tabOptions, showResource: selectResource, receivesLinks: true })
   useTerminalTabResources(tabOptions)
 
   return (

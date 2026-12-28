@@ -510,9 +510,15 @@ async function captureTheme(
     // stand in for, so the menu falls back to the native one; open it over a loaded page.
     await browser.act({ action: 'switch-tab', tabId: await browser.tabId(notes) })
     await expect(shell.getByRole('button', { name: 'Reload page' })).toBeVisible()
-    await shell.getByRole('button', { name: 'Browser menu' }).click()
+    // Right after the switch the page's frame can still be settling, and a capture that misses it
+    // opens the native fallback menu, which the shell cannot see; ask again until Sim's own opens.
+    await expect(async () => {
+      await shell.getByRole('button', { name: 'Browser menu' }).click()
+      await expect(shell.getByRole('menuitem', { name: /Import passwords/ })).toBeVisible({
+        timeout: 3_000,
+      })
+    }).toPass({ timeout: 20_000 })
     try {
-      await expect(shell.getByRole('menuitem', { name: /Import passwords/ })).toBeVisible()
       await expect(shell.getByRole('menuitem', { name: /Zoom in/ })).toBeVisible()
       await browser.capture(`${theme}-toolbar-menu`)
     } finally {
