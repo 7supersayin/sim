@@ -4900,7 +4900,9 @@ function buildStressQueues(
       path: `${org}/people?search=Teammate`,
       // A phone frames only the best match, so the ready check is the match count, not a name.
       ready: (page: Page) =>
-        expect(page.getByRole('status').filter({ hasText: /^\d[\d,]* people$/ })).toBeAttached({
+        expect(
+          page.getByRole('status').filter({ hasText: /^(?:\d[\d,]* of )?\d[\d,]* people$/ })
+        ).toBeAttached({
           timeout: 60_000,
         }),
     },
@@ -5170,7 +5172,7 @@ function buildStressQueues(
       path: `${ws}/knowledge/${taggedKnowledgeBaseId}`,
       ready: shows('refund-policy.md'),
       act: async (page) => {
-        await page.getByRole('button', { name: 'Description', exact: true }).click()
+        await page.getByRole('button', { name: 'Edit description', exact: true }).click()
         await expect(page.getByRole('dialog', { name: 'Edit description' })).toBeVisible()
       },
     },
